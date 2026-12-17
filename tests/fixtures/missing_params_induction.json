@@ -1,0 +1,5 @@
+{
+  "motor_type": "induction",
+  "pole_pairs": 2,
+  "speed_rpm": 1440.0
+}

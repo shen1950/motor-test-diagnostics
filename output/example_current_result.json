@@ -1,0 +1,516 @@
+{
+  "schema_version": "1.0",
+  "status": "ok",
+  "tool": "motor-test-diagnostics/spectrum_analyze.py",
+  "input_file": "tests/fixtures/current_broken_bar.csv",
+  "signal_type": "current",
+  "unit": "A",
+  "symptom": "合成测试：50 Hz 基频叠加 46/54 Hz 断条边频",
+  "csv_format": "wide",
+  "channel_names": [
+    "signal"
+  ],
+  "parameters": {
+    "fs_arg_hz": null,
+    "speed_rpm_override": null,
+    "top_k": 10,
+    "tolerance_hz_arg": null,
+    "min_snr": 5.0,
+    "min_score": 0.25,
+    "max_order": 24,
+    "sideband_span_hz": null,
+    "envelope_band_hz": null,
+    "envelope_max_freq_hz": 500.0,
+    "fft_backend_requested": "auto"
+  },
+  "motor_inputs": {
+    "motor_type": "induction",
+    "pole_pairs": 2,
+    "speed_rpm": 1440.0,
+    "f1_hz": 50.0,
+    "rotor_bars": 28,
+    "stator_slots": 36,
+    "bearing": {
+      "n": 9,
+      "D": 39.04,
+      "d": 7.94,
+      "contact_angle_deg": 0.0
+    }
+  },
+  "motor": {
+    "operating_point": {
+      "motor_type": "induction",
+      "motor_type_zh": "感应电机（笼型异步电机）",
+      "pole_pairs": 2,
+      "f1_hz": 50.0,
+      "sync_speed_rpm": 1500.0,
+      "rotor_speed_rpm": 1440.0,
+      "slip": 0.04,
+      "rotor_mechanical_frequency_hz": 24.0,
+      "slip_frequency_hz": 2.0
+    },
+    "inputs": {
+      "motor_type": "induction",
+      "pole_pairs": 2,
+      "speed_rpm": 1440.0,
+      "f1_hz": 50.0,
+      "rotor_bars": 28,
+      "stator_slots": 36,
+      "bearing": {
+        "n": 9,
+        "D": 39.04,
+        "d": 7.94,
+        "contact_angle_deg": 0.0
+      }
+    },
+    "characteristic_frequencies": [
+      {
+        "id": "electrical_fundamental_hz",
+        "label_zh": "电源/定子电流基频 f1",
+        "value_hz": 50.0,
+        "unit": "Hz",
+        "formula": "f1 = p·n_s/60",
+        "category": "supply",
+        "notes": "感应电机为定子供电基频；PMSM 为电频率 f_e = p·n_r/60"
+      },
+      {
+        "id": "rotor_mechanical_frequency_hz",
+        "label_zh": "机械转频 f_r",
+        "value_hz": 24.0,
+        "unit": "Hz",
+        "formula": "f_r = n_r/60（n_r 单位 rpm）",
+        "category": "rotor",
+        "notes": "轴/转子机械旋转频率，振动阶次与轴承频率的基准"
+      },
+      {
+        "id": "mechanical_2x_hz",
+        "label_zh": "2×机械转频",
+        "value_hz": 48.0,
+        "unit": "Hz",
+        "formula": "2·f_r",
+        "category": "rotor",
+        "notes": "不对中、机械松动或电磁不平衡的常见振动参考阶次"
+      },
+      {
+        "id": "slip_frequency_hz",
+        "label_zh": "转差频率 s·f1",
+        "value_hz": 2.0,
+        "unit": "Hz",
+        "formula": "f_slip = s·f1 = f1 - p·f_r",
+        "category": "rotor",
+        "notes": "感应电机转子电流频率，等于 f1 - p·f_r"
+      },
+      {
+        "id": "broken_bar_lower_sideband_hz",
+        "label_zh": "转子断条下边频（定子电流）",
+        "value_hz": 46.0,
+        "unit": "Hz",
+        "formula": "f_LSB = f1·(1 - 2s)",
+        "category": "broken_bar",
+        "notes": "笼型感应电机典型特征；负载工况下下边频通常更显著，需随转差移动验证"
+      },
+      {
+        "id": "broken_bar_upper_sideband_hz",
+        "label_zh": "转子断条上边频（定子电流）",
+        "value_hz": 54.0,
+        "unit": "Hz",
+        "formula": "f_USB = f1·(1 + 2s)",
+        "category": "broken_bar",
+        "notes": "与下边频成对出现；上边频幅值通常低于下边频"
+      },
+      {
+        "id": "eccentricity_sideband_k1_lower_hz",
+        "label_zh": "气隙偏心电流边频（k=1 下边频 f1-1·f_r）",
+        "value_hz": 26.0,
+        "unit": "Hz",
+        "formula": "f1 - 1·f_r",
+        "category": "eccentricity",
+        "notes": "动态/混合偏心在定子电流中常见 f1±k·f_r；静态偏心电流特征较弱，需结合振动 2×f1"
+      },
+      {
+        "id": "eccentricity_sideband_k1_upper_hz",
+        "label_zh": "气隙偏心电流边频（k=1 上边频 f1+1·f_r）",
+        "value_hz": 74.0,
+        "unit": "Hz",
+        "formula": "f1 + 1·f_r",
+        "category": "eccentricity",
+        "notes": "动态/混合偏心在定子电流中常见 f1±k·f_r；静态偏心电流特征较弱，需结合振动 2×f1"
+      },
+      {
+        "id": "eccentricity_sideband_k2_lower_hz",
+        "label_zh": "气隙偏心电流边频（k=2 下边频 f1-2·f_r）",
+        "value_hz": 2.0,
+        "unit": "Hz",
+        "formula": "f1 - 2·f_r",
+        "category": "eccentricity",
+        "notes": "动态/混合偏心在定子电流中常见 f1±k·f_r；静态偏心电流特征较弱，需结合振动 2×f1"
+      },
+      {
+        "id": "eccentricity_sideband_k2_upper_hz",
+        "label_zh": "气隙偏心电流边频（k=2 上边频 f1+2·f_r）",
+        "value_hz": 98.0,
+        "unit": "Hz",
+        "formula": "f1 + 2·f_r",
+        "category": "eccentricity",
+        "notes": "动态/混合偏心在定子电流中常见 f1±k·f_r；静态偏心电流特征较弱，需结合振动 2×f1"
+      },
+      {
+        "id": "unbalanced_magnetic_pull_hz",
+        "label_zh": "2×电频率（不平衡磁拉力/静态偏心振动参考）",
+        "value_hz": 100.0,
+        "unit": "Hz",
+        "formula": "2·f1",
+        "category": "eccentricity",
+        "notes": "振动测点参考；静态偏心在电流频谱中的边频通常不明显"
+      },
+      {
+        "id": "rotor_bar_pass_hz",
+        "label_zh": "转子导条通过频率（机械侧）",
+        "value_hz": 672.0,
+        "unit": "Hz",
+        "formula": "R·f_r（R 为转子导条数）",
+        "category": "rotor",
+        "notes": "机械侧参考；电流侧槽谐波还与极对数、转差有关"
+      },
+      {
+        "id": "bearing_bpfo_hz",
+        "label_zh": "轴承外圈故障频率 BPFO",
+        "value_hz": 86.034836,
+        "unit": "Hz",
+        "formula": "(n/2)·f_r·(1 - (d/D)·cosα)",
+        "category": "bearing",
+        "notes": "外圈静止、内圈随轴旋转；外圈缺陷冲击通常较稳定，包络谱常见 1×/2×BPFO",
+        "bearing_part": "outer_race"
+      },
+      {
+        "id": "bearing_bpfi_hz",
+        "label_zh": "轴承内圈故障频率 BPFI",
+        "value_hz": 129.965164,
+        "unit": "Hz",
+        "formula": "(n/2)·f_r·(1 + (d/D)·cosα)",
+        "category": "bearing",
+        "notes": "内圈缺陷随轴旋转，包络谱常在 BPFI 两侧出现 ±f_r 调制边带",
+        "bearing_part": "inner_race"
+      },
+      {
+        "id": "bearing_bsf_hz",
+        "label_zh": "轴承滚动体自转故障频率 BSF",
+        "value_hz": 56.561945,
+        "unit": "Hz",
+        "formula": "(D/(2d))·f_r·(1 - ((d/D)·cosα)^2)",
+        "category": "bearing",
+        "notes": "滚动体缺陷同时冲击内、外圈，实际包络谱常以 2×BSF 更明显",
+        "bearing_part": "ball"
+      },
+      {
+        "id": "bearing_bsf_2x_hz",
+        "label_zh": "2×滚动体故障频率（常见指示频率）",
+        "value_hz": 113.12389,
+        "unit": "Hz",
+        "formula": "2·BSF",
+        "category": "bearing",
+        "notes": "滚动体缺陷的常见指示频率；可能伴随保持架频率调制",
+        "bearing_part": "ball"
+      },
+      {
+        "id": "bearing_ftf_hz",
+        "label_zh": "轴承保持架频率 FTF",
+        "value_hz": 9.559426,
+        "unit": "Hz",
+        "formula": "(1/2)·f_r·(1 - (d/D)·cosα)",
+        "category": "bearing",
+        "notes": "保持架/保持架兜孔磨损参考；低频峰易受转速波动与噪声干扰",
+        "bearing_part": "cage"
+      },
+      {
+        "id": "stator_slot_passing_hz",
+        "label_zh": "定子槽通过频率（机械侧 Q_s·f_r）",
+        "value_hz": 864.0,
+        "unit": "Hz",
+        "formula": "Q_s·f_r",
+        "category": "slot",
+        "notes": "按定子槽数×机械转频计算；不同文献与测点对槽频的定义可能不同，需结合结构核对"
+      },
+      {
+        "id": "torque_ripple_6x_electrical_hz",
+        "label_zh": "6×电频率（三相电机转矩脉动常见阶次）",
+        "value_hz": 300.0,
+        "unit": "Hz",
+        "formula": "6·f1",
+        "category": "torque_reference",
+        "notes": "三相逆变器死区/反电势 5、7 次谐波常产生 6×电频率转矩脉动"
+      },
+      {
+        "id": "torque_ripple_12x_electrical_hz",
+        "label_zh": "12×电频率（转矩脉动常见阶次）",
+        "value_hz": 600.0,
+        "unit": "Hz",
+        "formula": "12·f1",
+        "category": "torque_reference",
+        "notes": "反电势 11、13 次谐波等常产生 12×电频率转矩脉动"
+      }
+    ],
+    "warnings": [],
+    "not_computed": [
+      {
+        "item": "gear_mesh_frequency",
+        "reason": "未提供齿轮齿数 gear_teeth"
+      }
+    ]
+  },
+  "missing_inputs": [],
+  "channels": [
+    {
+      "name": "signal",
+      "unit": "A",
+      "sampling": {
+        "fs_hz": 4000.0,
+        "n_samples": 8000,
+        "duration_s": 2.0,
+        "rayleigh_resolution_hz": 0.5,
+        "time_provided": true,
+        "time_uniform": true,
+        "time_max_relative_dt_deviation": 0.0,
+        "fs_inferred_from_time_hz": 4000.0,
+        "fs_source": "time_column"
+      },
+      "raw_stats": {
+        "n": 8000,
+        "mean": 0.050037188,
+        "std": 7.174494285,
+        "rms": 7.174668771,
+        "min": -12.04779291,
+        "max": 12.12365918
+      },
+      "preprocessing": {
+        "detrend": "remove_mean_and_linear_trend",
+        "window": "hann_periodic",
+        "amplitude_scaling": "two_sided_fft_magnitude_scaled_by_2_over_window_sum"
+      },
+      "spectrum": {
+        "fft_backend": "numpy",
+        "fft_length": 8000,
+        "bin_spacing_hz": 0.5,
+        "rayleigh_resolution_hz": 0.5,
+        "window": "hann_periodic",
+        "noise_floor_amplitude": 0.000457861
+      },
+      "tolerance_hz": 1.0,
+      "top_peaks": [
+        {
+          "rank": 1,
+          "frequency_hz": 50.000004,
+          "amplitude": 9.999382399,
+          "amplitude_unit": "A",
+          "snr": 21839.3316
+        },
+        {
+          "rank": 2,
+          "frequency_hz": 46.000091,
+          "amplitude": 1.49946508,
+          "amplitude_unit": "A",
+          "snr": 3274.933771
+        },
+        {
+          "rank": 3,
+          "frequency_hz": 53.999889,
+          "amplitude": 0.799353693,
+          "amplitude_unit": "A",
+          "snr": 1745.842859
+        },
+        {
+          "rank": 4,
+          "frequency_hz": 150.000985,
+          "amplitude": 0.250245063,
+          "amplitude_unit": "A",
+          "snr": 546.552246
+        },
+        {
+          "rank": 5,
+          "frequency_hz": 128.550208,
+          "amplitude": 0.001679697,
+          "amplitude_unit": "A",
+          "snr": 3.668573
+        },
+        {
+          "rank": 6,
+          "frequency_hz": 1824.276746,
+          "amplitude": 0.001560804,
+          "amplitude_unit": "A",
+          "snr": 3.408902
+        },
+        {
+          "rank": 7,
+          "frequency_hz": 720.520075,
+          "amplitude": 0.001482836,
+          "amplitude_unit": "A",
+          "snr": 3.238615
+        },
+        {
+          "rank": 8,
+          "frequency_hz": 7.041609,
+          "amplitude": 0.00146874,
+          "amplitude_unit": "A",
+          "snr": 3.207827
+        },
+        {
+          "rank": 9,
+          "frequency_hz": 99.492187,
+          "amplitude": 0.001452362,
+          "amplitude_unit": "A",
+          "snr": 3.172058
+        },
+        {
+          "rank": 10,
+          "frequency_hz": 821.562669,
+          "amplitude": 0.001405075,
+          "amplitude_unit": "A",
+          "snr": 3.068779
+        }
+      ],
+      "analysis": {
+        "fundamental": {
+          "frequency_hz": 50.0,
+          "amplitude": 9.999382399,
+          "amplitude_unit": "A",
+          "snr": 21839.3316,
+          "source": "motor_operating_point_f1",
+          "peak_near_f1": {
+            "frequency_hz": 50.000004,
+            "amplitude": 9.999382399,
+            "snr": 21839.3316
+          },
+          "reliable": true
+        },
+        "sidebands": {
+          "search_span_hz": 25.0,
+          "exclusion_hz": 1.0,
+          "top_sidebands": [
+            {
+              "rank": 1,
+              "side": "lower",
+              "frequency_hz": 46.000091,
+              "offset_hz": -3.999909,
+              "amplitude": 1.49946508,
+              "amplitude_unit": "A",
+              "ratio_to_fundamental": 0.149955769,
+              "snr": 3274.933771
+            },
+            {
+              "rank": 2,
+              "side": "upper",
+              "frequency_hz": 53.999889,
+              "offset_hz": 3.999889,
+              "amplitude": 0.799353693,
+              "amplitude_unit": "A",
+              "ratio_to_fundamental": 0.079940306,
+              "snr": 1745.842859
+            }
+          ]
+        },
+        "zero_offset_check": {
+          "raw_mean": 0.050037188,
+          "raw_std": 7.174494285,
+          "fundamental_amplitude": 9.999382399,
+          "offset_ratio": 0.005004028,
+          "dc_mean_snr": 0.623802,
+          "threshold_ratio": 0.02,
+          "threshold_dc_mean_snr": 5.0,
+          "flagged": false
+        },
+        "non_frequency_faults": [
+          {
+            "fault_id": "stator_itsc",
+            "fault_zh": "定子匝间短路（ITSC）",
+            "assessment": "not_determined",
+            "reason": "单通道电流频谱无唯一特征频率；需三相电流负序/零序、Park 矢量轨迹、三相不平衡度、温升/绝缘等补充证据。"
+          },
+          {
+            "fault_id": "demagnetization",
+            "fault_zh": "永磁体退磁",
+            "assessment": "not_determined",
+            "reason": "退磁主要改变反电势/转矩常数与电流幅值关系，频谱特征不唯一；需反电势测试、空载电流、温升与负载能力对比。"
+          }
+        ],
+        "not_evaluated": []
+      },
+      "candidates": [
+        {
+          "fault_id": "broken_rotor_bar",
+          "fault_zh": "转子断条（笼条/端环回路异常）",
+          "score": 0.9169,
+          "level": "强提示",
+          "summary_zh": "命中 2/2 个预期特征；最强命中为“断条下边频 (1-2s)·f1”（理论 46 Hz，实测 46 Hz，幅值 1.499 A，占参考 15%，SNR 3.27e+03）。",
+          "evidence_count": {
+            "hit": 2,
+            "total": 2
+          },
+          "evidence": [
+            {
+              "feature_id": "broken_bar_lower_sideband",
+              "label_zh": "断条下边频 (1-2s)·f1",
+              "expected_hz": 46.0,
+              "domain": "current_spectrum",
+              "peak_freq_hz": 46.000091,
+              "amplitude": 1.49946508,
+              "amplitude_unit": "A",
+              "ratio": 0.149955769,
+              "ratio_reference": "fundamental_amplitude",
+              "snr": 3274.933771,
+              "frequency_error_hz": 9.1e-05,
+              "hit": true,
+              "core": true,
+              "weight": 1.5,
+              "strength": 0.952047,
+              "evidence_id": "channels[0].candidates[0].evidence[0]"
+            },
+            {
+              "feature_id": "broken_bar_upper_sideband",
+              "label_zh": "断条上边频 (1+2s)·f1",
+              "expected_hz": 54.0,
+              "domain": "current_spectrum",
+              "peak_freq_hz": 53.999889,
+              "amplitude": 0.799353693,
+              "amplitude_unit": "A",
+              "ratio": 0.079940306,
+              "ratio_reference": "fundamental_amplitude",
+              "snr": 1745.842859,
+              "frequency_error_hz": -0.000111,
+              "hit": true,
+              "core": true,
+              "weight": 1.0,
+              "strength": 0.864288,
+              "evidence_id": "channels[0].candidates[0].evidence[1]"
+            }
+          ],
+          "caveats": [
+            "需排除负载/转速波动、变频器低频谐波与电源电压波动造成的边频。",
+            "建议在多个负载点复测：断条边频应随转差 s 移动，且在负载增大时更明显。",
+            "单相电流频谱不能单独确诊，需结合转速脉动、起动电流或停机检查。"
+          ],
+          "rank": 1,
+          "json_path": "channels[0].candidates[0]"
+        }
+      ],
+      "observations": [],
+      "not_evaluated": [],
+      "limitations": [
+        "采样时长 2 s，Rayleigh 分辨率约 0.5 Hz；相距小于约 0.5 Hz 的分量难以可靠分开，峰位抛物线插值只改善读数精度，不提高真实分辨率。",
+        "特征频率匹配容差 ±1 Hz（可用 --tolerance-hz 调整）；容差过大可能把邻近谐波误匹配为特征频率。",
+        "FFT 假设分析窗内采样均匀、转速/负载近似恒定；变速或强冲击非平稳工况需阶次跟踪/分窗分析。"
+      ]
+    }
+  ],
+  "warnings": [
+    "signal: 未提供 --fs，已由 time 列推断采样率 4000 Hz。"
+  ],
+  "limitations": [
+    "频率分辨率（Rayleigh）约 0.5 Hz；相距小于约 1 个 Rayleigh 分辨率的频率分量难以可靠分开，峰位抛物线插值只改善读数精度，不提高真实分辨率。",
+    "特征频率匹配容差约 ±1 Hz（默认 max(1.0 Hz, 1.5×Rayleigh)，可用 --tolerance-hz 覆盖）；容差过大易把邻近谐波误判为特征频率。",
+    "FFT 假设分析窗内采样均匀、转速与负载近似恒定；变速/冲击/非平稳工况需分窗、阶次跟踪或时频分析。",
+    "匹配分为证据加权排序（0–1），用于排序与提示，不是故障概率；未量化传感器误差、传递路径、结构共振、控制策略与装配差异。",
+    "单通道频谱不能评估三相不平衡/负序/零序；匝间短路、退磁等需补充三相电流、反电势、温升与绝缘等试验。",
+    "理论特征频率随实际转差/转速、轴承滑移、结构参数偏差而偏移；应使用实测转速与准确几何参数，并设置合理容差。",
+    "本工具仅辅助分析，不替代标准试验、解体检查与专家结论；请遵守现场电气与旋转机械安全规程。"
+  ]
+}

@@ -1,0 +1,1159 @@
+{
+  "schema_version": "1.0",
+  "status": "ok",
+  "tool": "motor-test-diagnostics/spectrum_analyze.py",
+  "input_file": "tests/fixtures/torque_6x.csv",
+  "signal_type": "torque",
+  "unit": "N·m",
+  "symptom": "合成测试：平均转矩 10 N·m 叠加 6× 与 12× 电频率及 1× 机械转频波动",
+  "csv_format": "wide",
+  "channel_names": [
+    "torque"
+  ],
+  "parameters": {
+    "fs_arg_hz": null,
+    "speed_rpm_override": null,
+    "top_k": 10,
+    "tolerance_hz_arg": null,
+    "min_snr": 5.0,
+    "min_score": 0.25,
+    "max_order": 24,
+    "sideband_span_hz": null,
+    "envelope_band_hz": null,
+    "envelope_max_freq_hz": 500.0,
+    "fft_backend_requested": "auto"
+  },
+  "motor_inputs": {
+    "motor_type": "pmsm",
+    "pole_pairs": 2,
+    "speed_rpm": 1500.0,
+    "stator_slots": 48
+  },
+  "motor": {
+    "operating_point": {
+      "motor_type": "pmsm",
+      "motor_type_zh": "永磁同步电机（PMSM）",
+      "pole_pairs": 2,
+      "f1_hz": 50.0,
+      "sync_speed_rpm": 1500.0,
+      "rotor_speed_rpm": 1500.0,
+      "slip": 0.0,
+      "rotor_mechanical_frequency_hz": 25.0,
+      "slip_frequency_hz": 0.0
+    },
+    "inputs": {
+      "motor_type": "pmsm",
+      "pole_pairs": 2,
+      "speed_rpm": 1500.0,
+      "stator_slots": 48
+    },
+    "characteristic_frequencies": [
+      {
+        "id": "electrical_fundamental_hz",
+        "label_zh": "电源/定子电流基频 f1",
+        "value_hz": 50.0,
+        "unit": "Hz",
+        "formula": "f1 = p·n_s/60",
+        "category": "supply",
+        "notes": "感应电机为定子供电基频；PMSM 为电频率 f_e = p·n_r/60"
+      },
+      {
+        "id": "rotor_mechanical_frequency_hz",
+        "label_zh": "机械转频 f_r",
+        "value_hz": 25.0,
+        "unit": "Hz",
+        "formula": "f_r = n_r/60（n_r 单位 rpm）",
+        "category": "rotor",
+        "notes": "轴/转子机械旋转频率，振动阶次与轴承频率的基准"
+      },
+      {
+        "id": "mechanical_2x_hz",
+        "label_zh": "2×机械转频",
+        "value_hz": 50.0,
+        "unit": "Hz",
+        "formula": "2·f_r",
+        "category": "rotor",
+        "notes": "不对中、机械松动或电磁不平衡的常见振动参考阶次"
+      },
+      {
+        "id": "eccentricity_sideband_k1_lower_hz",
+        "label_zh": "气隙偏心电流边频（k=1 下边频 f1-1·f_r）",
+        "value_hz": 25.0,
+        "unit": "Hz",
+        "formula": "f1 - 1·f_r",
+        "category": "eccentricity",
+        "notes": "动态/混合偏心在定子电流中常见 f1±k·f_r；静态偏心电流特征较弱，需结合振动 2×f1"
+      },
+      {
+        "id": "eccentricity_sideband_k1_upper_hz",
+        "label_zh": "气隙偏心电流边频（k=1 上边频 f1+1·f_r）",
+        "value_hz": 75.0,
+        "unit": "Hz",
+        "formula": "f1 + 1·f_r",
+        "category": "eccentricity",
+        "notes": "动态/混合偏心在定子电流中常见 f1±k·f_r；静态偏心电流特征较弱，需结合振动 2×f1"
+      },
+      {
+        "id": "eccentricity_sideband_k2_upper_hz",
+        "label_zh": "气隙偏心电流边频（k=2 上边频 f1+2·f_r）",
+        "value_hz": 100.0,
+        "unit": "Hz",
+        "formula": "f1 + 2·f_r",
+        "category": "eccentricity",
+        "notes": "动态/混合偏心在定子电流中常见 f1±k·f_r；静态偏心电流特征较弱，需结合振动 2×f1"
+      },
+      {
+        "id": "unbalanced_magnetic_pull_hz",
+        "label_zh": "2×电频率（不平衡磁拉力/静态偏心振动参考）",
+        "value_hz": 100.0,
+        "unit": "Hz",
+        "formula": "2·f1",
+        "category": "eccentricity",
+        "notes": "振动测点参考；静态偏心在电流频谱中的边频通常不明显"
+      },
+      {
+        "id": "stator_slot_passing_hz",
+        "label_zh": "定子槽通过频率（机械侧 Q_s·f_r）",
+        "value_hz": 1200.0,
+        "unit": "Hz",
+        "formula": "Q_s·f_r",
+        "category": "slot",
+        "notes": "按定子槽数×机械转频计算；不同文献与测点对槽频的定义可能不同，需结合结构核对"
+      },
+      {
+        "id": "cogging_torque_frequency_hz",
+        "label_zh": "齿槽转矩基频（PMSM）",
+        "value_hz": 1200.0,
+        "unit": "Hz",
+        "formula": "LCM(Q_s, 2p)·f_r",
+        "category": "slot",
+        "notes": "每机械转 LCM(48, 4) = 48 个周期；转矩阶次为 48×机械转频",
+        "mechanical_order": 48
+      },
+      {
+        "id": "torque_ripple_6x_electrical_hz",
+        "label_zh": "6×电频率（三相电机转矩脉动常见阶次）",
+        "value_hz": 300.0,
+        "unit": "Hz",
+        "formula": "6·f1",
+        "category": "torque_reference",
+        "notes": "三相逆变器死区/反电势 5、7 次谐波常产生 6×电频率转矩脉动"
+      },
+      {
+        "id": "torque_ripple_12x_electrical_hz",
+        "label_zh": "12×电频率（转矩脉动常见阶次）",
+        "value_hz": 600.0,
+        "unit": "Hz",
+        "formula": "12·f1",
+        "category": "torque_reference",
+        "notes": "反电势 11、13 次谐波等常产生 12×电频率转矩脉动"
+      }
+    ],
+    "warnings": [
+      "气隙偏心 k=2 下边频 f1-2·f_r <= 0，已跳过。"
+    ],
+    "not_computed": [
+      {
+        "item": "broken_bar_frequencies",
+        "reason": "PMSM 无笼型转子导条，不计算断条边频"
+      },
+      {
+        "item": "bearing_frequencies",
+        "reason": "未提供轴承几何参数（n、D、d、contact_angle_deg）"
+      },
+      {
+        "item": "gear_mesh_frequency",
+        "reason": "未提供齿轮齿数 gear_teeth"
+      }
+    ]
+  },
+  "missing_inputs": [],
+  "channels": [
+    {
+      "name": "torque",
+      "unit": "N·m",
+      "sampling": {
+        "fs_hz": 4000.0,
+        "n_samples": 8000,
+        "duration_s": 2.0,
+        "rayleigh_resolution_hz": 0.5,
+        "time_provided": true,
+        "time_uniform": true,
+        "time_max_relative_dt_deviation": 0.0,
+        "fs_inferred_from_time_hz": 4000.0,
+        "fs_source": "time_column"
+      },
+      "raw_stats": {
+        "n": 8000,
+        "mean": 10.000226749,
+        "std": 0.751731834,
+        "rms": 10.028441344,
+        "min": 8.90868177,
+        "max": 11.50088258
+      },
+      "preprocessing": {
+        "detrend": "remove_mean_and_linear_trend",
+        "window": "hann_periodic",
+        "amplitude_scaling": "two_sided_fft_magnitude_scaled_by_2_over_window_sum"
+      },
+      "spectrum": {
+        "fft_backend": "numpy",
+        "fft_length": 8000,
+        "bin_spacing_hz": 0.5,
+        "rayleigh_resolution_hz": 0.5,
+        "window": "hann_periodic",
+        "noise_floor_amplitude": 0.000231385
+      },
+      "tolerance_hz": 1.0,
+      "top_peaks": [
+        {
+          "rank": 1,
+          "frequency_hz": 299.999965,
+          "amplitude": 0.999749583,
+          "amplitude_unit": "N·m",
+          "snr": 4320.720635
+        },
+        {
+          "rank": 2,
+          "frequency_hz": 600.000076,
+          "amplitude": 0.299873872,
+          "amplitude_unit": "N·m",
+          "snr": 1295.995765
+        },
+        {
+          "rank": 3,
+          "frequency_hz": 25.000358,
+          "amplitude": 0.199945718,
+          "amplitude_unit": "N·m",
+          "snr": 864.125981
+        },
+        {
+          "rank": 4,
+          "frequency_hz": 526.860377,
+          "amplitude": 0.00077615,
+          "amplitude_unit": "N·m",
+          "snr": 3.354368
+        },
+        {
+          "rank": 5,
+          "frequency_hz": 1107.629752,
+          "amplitude": 0.000770679,
+          "amplitude_unit": "N·m",
+          "snr": 3.330722
+        },
+        {
+          "rank": 6,
+          "frequency_hz": 159.923643,
+          "amplitude": 0.000752731,
+          "amplitude_unit": "N·m",
+          "snr": 3.253156
+        },
+        {
+          "rank": 7,
+          "frequency_hz": 1341.882566,
+          "amplitude": 0.000714542,
+          "amplitude_unit": "N·m",
+          "snr": 3.08811
+        },
+        {
+          "rank": 8,
+          "frequency_hz": 1042.422956,
+          "amplitude": 0.000706609,
+          "amplitude_unit": "N·m",
+          "snr": 3.053825
+        },
+        {
+          "rank": 9,
+          "frequency_hz": 326.090318,
+          "amplitude": 0.00067044,
+          "amplitude_unit": "N·m",
+          "snr": 2.897509
+        },
+        {
+          "rank": 10,
+          "frequency_hz": 710.618934,
+          "amplitude": 0.000661804,
+          "amplitude_unit": "N·m",
+          "snr": 2.860188
+        }
+      ],
+      "analysis": {
+        "torque_stats": {
+          "raw_mean": 10.000226749,
+          "raw_std": 0.751731834,
+          "raw_rms": 10.028441344,
+          "ripple_rms": 0.751724353,
+          "ripple_rate_pct": 7.517073,
+          "reference_amplitude": 10.000226749,
+          "reference_name": "abs_mean_torque",
+          "amplitude_unit": "N·m",
+          "noise_floor_amplitude": 0.000231385
+        },
+        "electrical_orders": {
+          "base_frequency_hz": 50.0,
+          "base_label": "电频率 f1",
+          "max_order_requested": 24,
+          "max_order_computed": 24,
+          "nyquist_limited": false,
+          "orders": [
+            {
+              "order": 1,
+              "frequency_hz": 50.0,
+              "amplitude": 0.000345029,
+              "amplitude_unit": "N·m",
+              "ratio": 3.4502e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.491145,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 1.000001324
+            },
+            {
+              "order": 2,
+              "frequency_hz": 100.0,
+              "amplitude": 9.5874e-05,
+              "amplitude_unit": "N·m",
+              "ratio": 9.587e-06,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.414348,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.277872663
+            },
+            {
+              "order": 3,
+              "frequency_hz": 150.0,
+              "amplitude": 0.000104792,
+              "amplitude_unit": "N·m",
+              "ratio": 1.0479e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.452891,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.3037198
+            },
+            {
+              "order": 4,
+              "frequency_hz": 200.0,
+              "amplitude": 0.000441557,
+              "amplitude_unit": "N·m",
+              "ratio": 4.4155e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.90832,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 1.279769482
+            },
+            {
+              "order": 5,
+              "frequency_hz": 250.0,
+              "amplitude": 0.000154865,
+              "amplitude_unit": "N·m",
+              "ratio": 1.5486e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.669298,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.448846923
+            },
+            {
+              "order": 6,
+              "frequency_hz": 300.0,
+              "amplitude": 0.999749583,
+              "amplitude_unit": "N·m",
+              "ratio": 0.099972691,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 4320.720635,
+              "hit": true,
+              "strength": 0.851683,
+              "ratio_to_1x": 2897.585149948
+            },
+            {
+              "order": 7,
+              "frequency_hz": 350.0,
+              "amplitude": 0.000360586,
+              "amplitude_unit": "N·m",
+              "ratio": 3.6058e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.558383,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 1.045090347
+            },
+            {
+              "order": 8,
+              "frequency_hz": 400.0,
+              "amplitude": 0.000148786,
+              "amplitude_unit": "N·m",
+              "ratio": 1.4878e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.643022,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.431228091
+            },
+            {
+              "order": 9,
+              "frequency_hz": 450.0,
+              "amplitude": 0.000231392,
+              "amplitude_unit": "N·m",
+              "ratio": 2.3139e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.00003,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.670645964
+            },
+            {
+              "order": 10,
+              "frequency_hz": 500.0,
+              "amplitude": 0.000224834,
+              "amplitude_unit": "N·m",
+              "ratio": 2.2483e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.971689,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.651638841
+            },
+            {
+              "order": 11,
+              "frequency_hz": 550.0,
+              "amplitude": 0.000238626,
+              "amplitude_unit": "N·m",
+              "ratio": 2.3862e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.031296,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.691612345
+            },
+            {
+              "order": 12,
+              "frequency_hz": 600.0,
+              "amplitude": 0.299873872,
+              "amplitude_unit": "N·m",
+              "ratio": 0.029986707,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1295.995765,
+              "hit": true,
+              "strength": 0.676037,
+              "ratio_to_1x": 869.127722722
+            },
+            {
+              "order": 13,
+              "frequency_hz": 650.0,
+              "amplitude": 0.000155447,
+              "amplitude_unit": "N·m",
+              "ratio": 1.5544e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.67181,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.45053374
+            },
+            {
+              "order": 14,
+              "frequency_hz": 700.0,
+              "amplitude": 0.000349349,
+              "amplitude_unit": "N·m",
+              "ratio": 3.4934e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.509819,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 1.012522027
+            },
+            {
+              "order": 15,
+              "frequency_hz": 750.0,
+              "amplitude": 0.000205568,
+              "amplitude_unit": "N·m",
+              "ratio": 2.0556e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.888426,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.595799983
+            },
+            {
+              "order": 16,
+              "frequency_hz": 800.0,
+              "amplitude": 0.000393279,
+              "amplitude_unit": "N·m",
+              "ratio": 3.9327e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.699674,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 1.139844827
+            },
+            {
+              "order": 17,
+              "frequency_hz": 850.0,
+              "amplitude": 0.000205479,
+              "amplitude_unit": "N·m",
+              "ratio": 2.0547e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.88804,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.595542033
+            },
+            {
+              "order": 18,
+              "frequency_hz": 900.0,
+              "amplitude": 0.000272348,
+              "amplitude_unit": "N·m",
+              "ratio": 2.7234e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.177036,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.789349187
+            },
+            {
+              "order": 19,
+              "frequency_hz": 950.0,
+              "amplitude": 8.7408e-05,
+              "amplitude_unit": "N·m",
+              "ratio": 8.741e-06,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.377761,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.253335562
+            },
+            {
+              "order": 20,
+              "frequency_hz": 1000.0,
+              "amplitude": 0.000467012,
+              "amplitude_unit": "N·m",
+              "ratio": 4.67e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 2.018334,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 1.353545987
+            },
+            {
+              "order": 21,
+              "frequency_hz": 1050.0,
+              "amplitude": 0.000258112,
+              "amplitude_unit": "N·m",
+              "ratio": 2.5811e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.115508,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.748088832
+            },
+            {
+              "order": 22,
+              "frequency_hz": 1100.0,
+              "amplitude": 0.000119942,
+              "amplitude_unit": "N·m",
+              "ratio": 1.1994e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.518366,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.34762921
+            },
+            {
+              "order": 23,
+              "frequency_hz": 1150.0,
+              "amplitude": 0.000143391,
+              "amplitude_unit": "N·m",
+              "ratio": 1.4339e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.619708,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.415591703
+            },
+            {
+              "order": 24,
+              "frequency_hz": 1200.0,
+              "amplitude": 0.000245797,
+              "amplitude_unit": "N·m",
+              "ratio": 2.4579e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.062287,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.712396133
+            }
+          ],
+          "thd_pct": null,
+          "thd_note": "1× 分量未达到可信命中阈值（SNR 或幅值占比不足），THD 相对 1× 无意义；请参考 ripple_rate_pct 与各阶次幅值。"
+        },
+        "mechanical_orders": {
+          "base_frequency_hz": 25.0,
+          "base_label": "机械转频 f_r",
+          "max_order_requested": 24,
+          "max_order_computed": 24,
+          "nyquist_limited": false,
+          "orders": [
+            {
+              "order": 1,
+              "frequency_hz": 25.0,
+              "amplitude": 0.199945718,
+              "amplitude_unit": "N·m",
+              "ratio": 0.019994118,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 864.125981,
+              "hit": true,
+              "strength": 0.615636,
+              "ratio_to_1x": 1.000000001
+            },
+            {
+              "order": 2,
+              "frequency_hz": 50.0,
+              "amplitude": 0.000345029,
+              "amplitude_unit": "N·m",
+              "ratio": 3.4502e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.491145,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.001725613
+            },
+            {
+              "order": 3,
+              "frequency_hz": 75.0,
+              "amplitude": 0.000163592,
+              "amplitude_unit": "N·m",
+              "ratio": 1.6359e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.707011,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.000818182
+            },
+            {
+              "order": 4,
+              "frequency_hz": 100.0,
+              "amplitude": 9.5874e-05,
+              "amplitude_unit": "N·m",
+              "ratio": 9.587e-06,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.414348,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.0004795
+            },
+            {
+              "order": 5,
+              "frequency_hz": 125.0,
+              "amplitude": 0.000181684,
+              "amplitude_unit": "N·m",
+              "ratio": 1.8168e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.785203,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.000908667
+            },
+            {
+              "order": 6,
+              "frequency_hz": 150.0,
+              "amplitude": 0.000104792,
+              "amplitude_unit": "N·m",
+              "ratio": 1.0479e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.452891,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.000524102
+            },
+            {
+              "order": 7,
+              "frequency_hz": 175.0,
+              "amplitude": 0.000329021,
+              "amplitude_unit": "N·m",
+              "ratio": 3.2901e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.421965,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.001645552
+            },
+            {
+              "order": 8,
+              "frequency_hz": 200.0,
+              "amplitude": 0.000441557,
+              "amplitude_unit": "N·m",
+              "ratio": 4.4155e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.90832,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.002208384
+            },
+            {
+              "order": 9,
+              "frequency_hz": 225.0,
+              "amplitude": 0.000151241,
+              "amplitude_unit": "N·m",
+              "ratio": 1.5124e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.653632,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.00075641
+            },
+            {
+              "order": 10,
+              "frequency_hz": 250.0,
+              "amplitude": 0.000154865,
+              "amplitude_unit": "N·m",
+              "ratio": 1.5486e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.669298,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.000774535
+            },
+            {
+              "order": 11,
+              "frequency_hz": 275.0,
+              "amplitude": 0.000332329,
+              "amplitude_unit": "N·m",
+              "ratio": 3.3232e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.436259,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.001662096
+            },
+            {
+              "order": 12,
+              "frequency_hz": 300.0,
+              "amplitude": 0.999749583,
+              "amplitude_unit": "N·m",
+              "ratio": 0.099972691,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 4320.720635,
+              "hit": true,
+              "strength": 0.851683,
+              "ratio_to_1x": 5.000104997
+            },
+            {
+              "order": 13,
+              "frequency_hz": 325.0,
+              "amplitude": 0.000190471,
+              "amplitude_unit": "N·m",
+              "ratio": 1.9047e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.823179,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.000952614
+            },
+            {
+              "order": 14,
+              "frequency_hz": 350.0,
+              "amplitude": 0.000360586,
+              "amplitude_unit": "N·m",
+              "ratio": 3.6058e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.558383,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.001803419
+            },
+            {
+              "order": 15,
+              "frequency_hz": 375.0,
+              "amplitude": 4.5934e-05,
+              "amplitude_unit": "N·m",
+              "ratio": 4.593e-06,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.198519,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.000229732
+            },
+            {
+              "order": 16,
+              "frequency_hz": 400.0,
+              "amplitude": 0.000148786,
+              "amplitude_unit": "N·m",
+              "ratio": 1.4878e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.643022,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.000744132
+            },
+            {
+              "order": 17,
+              "frequency_hz": 425.0,
+              "amplitude": 0.000166964,
+              "amplitude_unit": "N·m",
+              "ratio": 1.6696e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.721587,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.000835047
+            },
+            {
+              "order": 18,
+              "frequency_hz": 450.0,
+              "amplitude": 0.000231392,
+              "amplitude_unit": "N·m",
+              "ratio": 2.3139e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.00003,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.001157274
+            },
+            {
+              "order": 19,
+              "frequency_hz": 475.0,
+              "amplitude": 0.000126083,
+              "amplitude_unit": "N·m",
+              "ratio": 1.2608e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.544905,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.000630586
+            },
+            {
+              "order": 20,
+              "frequency_hz": 500.0,
+              "amplitude": 0.000224834,
+              "amplitude_unit": "N·m",
+              "ratio": 2.2483e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 0.971689,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.001124475
+            },
+            {
+              "order": 21,
+              "frequency_hz": 525.0,
+              "amplitude": 0.000309484,
+              "amplitude_unit": "N·m",
+              "ratio": 3.0948e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.337527,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.00154784
+            },
+            {
+              "order": 22,
+              "frequency_hz": 550.0,
+              "amplitude": 0.000238626,
+              "amplitude_unit": "N·m",
+              "ratio": 2.3862e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.031296,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.001193454
+            },
+            {
+              "order": 23,
+              "frequency_hz": 575.0,
+              "amplitude": 0.000427021,
+              "amplitude_unit": "N·m",
+              "ratio": 4.2701e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.845502,
+              "hit": false,
+              "strength": 0.0,
+              "ratio_to_1x": 0.002135685
+            },
+            {
+              "order": 24,
+              "frequency_hz": 600.0,
+              "amplitude": 0.299873872,
+              "amplitude_unit": "N·m",
+              "ratio": 0.029986707,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1295.995765,
+              "hit": true,
+              "strength": 0.676037,
+              "ratio_to_1x": 1.499776415
+            }
+          ],
+          "thd_pct": 522.0193,
+          "thd_note": "THD = sqrt(Σ_(h≥2) A_h²) / A_1，基于 1..24 阶单频 Hann DFT 幅值（以 机械转频 f_r 为基波）。"
+        },
+        "special_components": [
+          {
+            "id": "cogging_torque",
+            "label_zh": "齿槽转矩基频 LCM(Q_s,2p)·f_r",
+            "frequency_hz": 1200.0,
+            "mechanical_order": 48,
+            "amplitude": 0.000245797,
+            "amplitude_unit": "N·m",
+            "ratio": 2.4579e-05,
+            "ratio_reference": "abs_mean_torque",
+            "snr": 1.062287,
+            "hit": false,
+            "strength": 0.0
+          }
+        ],
+        "not_evaluated": [
+          {
+            "fault_id": "cogging_torque_2x",
+            "reason": "频率 2400 Hz 超出可分析范围（Nyquist=2000 Hz）"
+          },
+          {
+            "fault_id": "gear_mesh_torque_ripple",
+            "reason": "未提供 gear_teeth 或其啮合频率超出分析范围"
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "fault_id": "torque_ripple_6x_electrical",
+          "fault_zh": "6×电频率转矩脉动相关分量（三相电机常见）",
+          "score": 0.7024,
+          "level": "强提示",
+          "summary_zh": "命中 2/3 个预期特征；最强命中为“6×电频率转矩谐波”（理论 300 Hz，实测 300 Hz，幅值 0.9997 N·m，占参考 10%，SNR 4.32e+03）。",
+          "evidence_count": {
+            "hit": 2,
+            "total": 3
+          },
+          "evidence": [
+            {
+              "feature_id": "torque_electrical_order_6",
+              "label_zh": "6×电频率转矩谐波",
+              "expected_hz": 300.0,
+              "domain": "torque_electrical_order",
+              "peak_freq_hz": 300.0,
+              "amplitude": 0.999749583,
+              "amplitude_unit": "N·m",
+              "ratio": 0.099972691,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 4320.720635,
+              "frequency_error_hz": 0.0,
+              "measurement_method": "tone_amplitude_hann_dft_at_order_frequency",
+              "hit": true,
+              "core": true,
+              "weight": 1.5,
+              "strength": 0.851683,
+              "evidence_id": "channels[0].candidates[0].evidence[0]"
+            },
+            {
+              "feature_id": "torque_electrical_order_12",
+              "label_zh": "12×电频率转矩谐波（辅助）",
+              "expected_hz": 600.0,
+              "domain": "torque_electrical_order",
+              "peak_freq_hz": 600.0,
+              "amplitude": 0.299873872,
+              "amplitude_unit": "N·m",
+              "ratio": 0.029986707,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1295.995765,
+              "frequency_error_hz": 0.0,
+              "measurement_method": "tone_amplitude_hann_dft_at_order_frequency",
+              "hit": true,
+              "core": false,
+              "weight": 0.5,
+              "strength": 0.676037,
+              "evidence_id": "channels[0].candidates[0].evidence[1]"
+            },
+            {
+              "feature_id": "torque_electrical_order_18",
+              "label_zh": "18×电频率转矩谐波（辅助）",
+              "expected_hz": 900.0,
+              "domain": "torque_electrical_order",
+              "peak_freq_hz": 900.0,
+              "amplitude": 0.000272348,
+              "amplitude_unit": "N·m",
+              "ratio": 2.7234e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.177036,
+              "frequency_error_hz": 0.0,
+              "measurement_method": "tone_amplitude_hann_dft_at_order_frequency",
+              "hit": false,
+              "core": false,
+              "weight": 0.3,
+              "strength": 0.0,
+              "evidence_id": "channels[0].candidates[0].evidence[2]"
+            }
+          ],
+          "caveats": [
+            "6×电频率转矩脉动常见来源：三相逆变器死区/导通非线性、相电流 5/7 次谐波、反电势谐波与齿槽效应。",
+            "需结合电流 THD、反电势波形、控制方式与负载工况排除传感器噪声/机械扭振。",
+            "阶次分析假设窗内转速近似恒定；变速工况需阶次跟踪或稳态短窗。"
+          ],
+          "rank": 1,
+          "json_path": "channels[0].candidates[0]"
+        },
+        {
+          "fault_id": "torque_ripple_12x_electrical",
+          "fault_zh": "12×电频率转矩脉动相关分量",
+          "score": 0.5645,
+          "level": "中等提示",
+          "summary_zh": "命中 2/3 个预期特征；最强命中为“12×电频率转矩谐波”（理论 600 Hz，实测 600 Hz，幅值 0.2999 N·m，占参考 3%，SNR 1.3e+03）。",
+          "evidence_count": {
+            "hit": 2,
+            "total": 3
+          },
+          "evidence": [
+            {
+              "feature_id": "torque_electrical_order_12",
+              "label_zh": "12×电频率转矩谐波",
+              "expected_hz": 600.0,
+              "domain": "torque_electrical_order",
+              "peak_freq_hz": 600.0,
+              "amplitude": 0.299873872,
+              "amplitude_unit": "N·m",
+              "ratio": 0.029986707,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1295.995765,
+              "frequency_error_hz": 0.0,
+              "measurement_method": "tone_amplitude_hann_dft_at_order_frequency",
+              "hit": true,
+              "core": true,
+              "weight": 1.5,
+              "strength": 0.676037,
+              "evidence_id": "channels[0].candidates[1].evidence[0]"
+            },
+            {
+              "feature_id": "torque_electrical_order_24",
+              "label_zh": "24×电频率转矩谐波（辅助）",
+              "expected_hz": 1200.0,
+              "domain": "torque_electrical_order",
+              "peak_freq_hz": 1200.0,
+              "amplitude": 0.000245797,
+              "amplitude_unit": "N·m",
+              "ratio": 2.4579e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.062287,
+              "frequency_error_hz": 0.0,
+              "measurement_method": "tone_amplitude_hann_dft_at_order_frequency",
+              "hit": false,
+              "core": false,
+              "weight": 0.5,
+              "strength": 0.0,
+              "evidence_id": "channels[0].candidates[1].evidence[1]"
+            },
+            {
+              "feature_id": "torque_electrical_order_6",
+              "label_zh": "6×电频率转矩谐波（辅助）",
+              "expected_hz": 300.0,
+              "domain": "torque_electrical_order",
+              "peak_freq_hz": 300.0,
+              "amplitude": 0.999749583,
+              "amplitude_unit": "N·m",
+              "ratio": 0.099972691,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 4320.720635,
+              "frequency_error_hz": 0.0,
+              "measurement_method": "tone_amplitude_hann_dft_at_order_frequency",
+              "hit": true,
+              "core": false,
+              "weight": 0.4,
+              "strength": 0.851683,
+              "evidence_id": "channels[0].candidates[1].evidence[2]"
+            }
+          ],
+          "caveats": [
+            "12×电频率常与 11/13 次反电势或电流谐波、调制策略及磁路饱和有关。",
+            "需确认阶次是否随电频率同步移动，以区别于结构共振或固定频率干扰。"
+          ],
+          "rank": 2,
+          "json_path": "channels[0].candidates[1]"
+        },
+        {
+          "fault_id": "torque_ripple_mechanical_1x",
+          "fault_zh": "1×机械转频转矩脉动相关分量",
+          "score": 0.486,
+          "level": "中等提示",
+          "summary_zh": "命中 1/2 个预期特征；最强命中为“1×机械转频转矩谐波”（理论 25 Hz，实测 25 Hz，幅值 0.1999 N·m，占参考 2%，SNR 864）。",
+          "evidence_count": {
+            "hit": 1,
+            "total": 2
+          },
+          "evidence": [
+            {
+              "feature_id": "torque_mechanical_order_1",
+              "label_zh": "1×机械转频转矩谐波",
+              "expected_hz": 25.0,
+              "domain": "torque_mechanical_order",
+              "peak_freq_hz": 25.0,
+              "amplitude": 0.199945718,
+              "amplitude_unit": "N·m",
+              "ratio": 0.019994118,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 864.125981,
+              "frequency_error_hz": 0.0,
+              "measurement_method": "tone_amplitude_hann_dft_at_order_frequency",
+              "hit": true,
+              "core": true,
+              "weight": 1.5,
+              "strength": 0.615636,
+              "evidence_id": "channels[0].candidates[2].evidence[0]"
+            },
+            {
+              "feature_id": "torque_mechanical_order_2",
+              "label_zh": "2×机械转频转矩谐波（辅助）",
+              "expected_hz": 50.0,
+              "domain": "torque_mechanical_order",
+              "peak_freq_hz": 50.0,
+              "amplitude": 0.000345029,
+              "amplitude_unit": "N·m",
+              "ratio": 3.4502e-05,
+              "ratio_reference": "abs_mean_torque",
+              "snr": 1.491145,
+              "frequency_error_hz": 0.0,
+              "measurement_method": "tone_amplitude_hann_dft_at_order_frequency",
+              "hit": false,
+              "core": false,
+              "weight": 0.4,
+              "strength": 0.0,
+              "evidence_id": "channels[0].candidates[2].evidence[1]"
+            }
+          ],
+          "caveats": [
+            "1×机械转频转矩波动可能来自转子不平衡、联轴器/安装偏心、负载周期性变化或转矩传感器安装同轴度问题。",
+            "需结合振动 1×转频、转速波动与被试件连接状态判断。"
+          ],
+          "rank": 3,
+          "json_path": "channels[0].candidates[2]"
+        }
+      ],
+      "observations": [],
+      "not_evaluated": [
+        {
+          "fault_id": "cogging_torque_2x",
+          "reason": "频率 2400 Hz 超出可分析范围（Nyquist=2000 Hz）"
+        },
+        {
+          "fault_id": "gear_mesh_torque_ripple",
+          "reason": "未提供 gear_teeth 或其啮合频率超出分析范围"
+        }
+      ],
+      "limitations": [
+        "采样时长 2 s，Rayleigh 分辨率约 0.5 Hz；相距小于约 0.5 Hz 的分量难以可靠分开，峰位抛物线插值只改善读数精度，不提高真实分辨率。",
+        "特征频率匹配容差 ±1 Hz（可用 --tolerance-hz 调整）；容差过大可能把邻近谐波误匹配为特征频率。",
+        "FFT 假设分析窗内采样均匀、转速/负载近似恒定；变速或强冲击非平稳工况需阶次跟踪/分窗分析。",
+        "转矩阶次与 THD 假设窗内转速恒定且转矩传感器带宽/滤波不衰减目标阶次；需核对传感器量程与安装同轴度。"
+      ]
+    }
+  ],
+  "warnings": [
+    "torque: 未提供 --fs，已由 time 列推断采样率 4000 Hz。"
+  ],
+  "limitations": [
+    "频率分辨率（Rayleigh）约 0.5 Hz；相距小于约 1 个 Rayleigh 分辨率的频率分量难以可靠分开，峰位抛物线插值只改善读数精度，不提高真实分辨率。",
+    "特征频率匹配容差约 ±1 Hz（默认 max(1.0 Hz, 1.5×Rayleigh)，可用 --tolerance-hz 覆盖）；容差过大易把邻近谐波误判为特征频率。",
+    "FFT 假设分析窗内采样均匀、转速与负载近似恒定；变速/冲击/非平稳工况需分窗、阶次跟踪或时频分析。",
+    "匹配分为证据加权排序（0–1），用于排序与提示，不是故障概率；未量化传感器误差、传递路径、结构共振、控制策略与装配差异。",
+    "单通道频谱不能评估三相不平衡/负序/零序；匝间短路、退磁等需补充三相电流、反电势、温升与绝缘等试验。",
+    "理论特征频率随实际转差/转速、轴承滑移、结构参数偏差而偏移；应使用实测转速与准确几何参数，并设置合理容差。",
+    "本工具仅辅助分析，不替代标准试验、解体检查与专家结论；请遵守现场电气与旋转机械安全规程。"
+  ]
+}

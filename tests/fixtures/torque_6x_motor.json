@@ -1,0 +1,6 @@
+{
+  "motor_type": "pmsm",
+  "pole_pairs": 2,
+  "speed_rpm": 1500.0,
+  "stator_slots": 48
+}

@@ -1,0 +1,14 @@
+{
+  "motor_type": "induction",
+  "pole_pairs": 2,
+  "speed_rpm": 1440.0,
+  "f1_hz": 50.0,
+  "rotor_bars": 28,
+  "stator_slots": 36,
+  "bearing": {
+    "n": 9,
+    "D": 39.04,
+    "d": 7.94,
+    "contact_angle_deg": 0.0
+  }
+}

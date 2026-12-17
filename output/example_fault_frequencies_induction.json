@@ -1,0 +1,425 @@
+{
+  "schema_version": "1.0",
+  "status": "ok",
+  "tool": "motor-test-diagnostics/fault_frequencies.py",
+  "inputs": {
+    "motor_type": "induction",
+    "pole_pairs": 2,
+    "speed_rpm": 1440.0,
+    "f1_hz": 50.0,
+    "rotor_bars": 28,
+    "stator_slots": 36,
+    "gear_teeth": 40,
+    "bearing": {
+      "n": 9,
+      "D": 39.04,
+      "d": 7.94,
+      "contact_angle_deg": 0.0
+    }
+  },
+  "operating_point": {
+    "motor_type": "induction",
+    "motor_type_zh": "感应电机（笼型异步电机）",
+    "pole_pairs": 2,
+    "f1_hz": 50.0,
+    "sync_speed_rpm": 1500.0,
+    "rotor_speed_rpm": 1440.0,
+    "slip": 0.04,
+    "rotor_mechanical_frequency_hz": 24.0,
+    "slip_frequency_hz": 2.0
+  },
+  "characteristic_frequencies": [
+    {
+      "id": "electrical_fundamental_hz",
+      "label_zh": "电源/定子电流基频 f1",
+      "value_hz": 50.0,
+      "unit": "Hz",
+      "formula": "f1 = p·n_s/60",
+      "category": "supply",
+      "notes": "感应电机为定子供电基频；PMSM 为电频率 f_e = p·n_r/60"
+    },
+    {
+      "id": "rotor_mechanical_frequency_hz",
+      "label_zh": "机械转频 f_r",
+      "value_hz": 24.0,
+      "unit": "Hz",
+      "formula": "f_r = n_r/60（n_r 单位 rpm）",
+      "category": "rotor",
+      "notes": "轴/转子机械旋转频率，振动阶次与轴承频率的基准"
+    },
+    {
+      "id": "mechanical_2x_hz",
+      "label_zh": "2×机械转频",
+      "value_hz": 48.0,
+      "unit": "Hz",
+      "formula": "2·f_r",
+      "category": "rotor",
+      "notes": "不对中、机械松动或电磁不平衡的常见振动参考阶次"
+    },
+    {
+      "id": "slip_frequency_hz",
+      "label_zh": "转差频率 s·f1",
+      "value_hz": 2.0,
+      "unit": "Hz",
+      "formula": "f_slip = s·f1 = f1 - p·f_r",
+      "category": "rotor",
+      "notes": "感应电机转子电流频率，等于 f1 - p·f_r"
+    },
+    {
+      "id": "broken_bar_lower_sideband_hz",
+      "label_zh": "转子断条下边频（定子电流）",
+      "value_hz": 46.0,
+      "unit": "Hz",
+      "formula": "f_LSB = f1·(1 - 2s)",
+      "category": "broken_bar",
+      "notes": "笼型感应电机典型特征；负载工况下下边频通常更显著，需随转差移动验证"
+    },
+    {
+      "id": "broken_bar_upper_sideband_hz",
+      "label_zh": "转子断条上边频（定子电流）",
+      "value_hz": 54.0,
+      "unit": "Hz",
+      "formula": "f_USB = f1·(1 + 2s)",
+      "category": "broken_bar",
+      "notes": "与下边频成对出现；上边频幅值通常低于下边频"
+    },
+    {
+      "id": "eccentricity_sideband_k1_lower_hz",
+      "label_zh": "气隙偏心电流边频（k=1 下边频 f1-1·f_r）",
+      "value_hz": 26.0,
+      "unit": "Hz",
+      "formula": "f1 - 1·f_r",
+      "category": "eccentricity",
+      "notes": "动态/混合偏心在定子电流中常见 f1±k·f_r；静态偏心电流特征较弱，需结合振动 2×f1"
+    },
+    {
+      "id": "eccentricity_sideband_k1_upper_hz",
+      "label_zh": "气隙偏心电流边频（k=1 上边频 f1+1·f_r）",
+      "value_hz": 74.0,
+      "unit": "Hz",
+      "formula": "f1 + 1·f_r",
+      "category": "eccentricity",
+      "notes": "动态/混合偏心在定子电流中常见 f1±k·f_r；静态偏心电流特征较弱，需结合振动 2×f1"
+    },
+    {
+      "id": "eccentricity_sideband_k2_lower_hz",
+      "label_zh": "气隙偏心电流边频（k=2 下边频 f1-2·f_r）",
+      "value_hz": 2.0,
+      "unit": "Hz",
+      "formula": "f1 - 2·f_r",
+      "category": "eccentricity",
+      "notes": "动态/混合偏心在定子电流中常见 f1±k·f_r；静态偏心电流特征较弱，需结合振动 2×f1"
+    },
+    {
+      "id": "eccentricity_sideband_k2_upper_hz",
+      "label_zh": "气隙偏心电流边频（k=2 上边频 f1+2·f_r）",
+      "value_hz": 98.0,
+      "unit": "Hz",
+      "formula": "f1 + 2·f_r",
+      "category": "eccentricity",
+      "notes": "动态/混合偏心在定子电流中常见 f1±k·f_r；静态偏心电流特征较弱，需结合振动 2×f1"
+    },
+    {
+      "id": "unbalanced_magnetic_pull_hz",
+      "label_zh": "2×电频率（不平衡磁拉力/静态偏心振动参考）",
+      "value_hz": 100.0,
+      "unit": "Hz",
+      "formula": "2·f1",
+      "category": "eccentricity",
+      "notes": "振动测点参考；静态偏心在电流频谱中的边频通常不明显"
+    },
+    {
+      "id": "rotor_bar_pass_hz",
+      "label_zh": "转子导条通过频率（机械侧）",
+      "value_hz": 672.0,
+      "unit": "Hz",
+      "formula": "R·f_r（R 为转子导条数）",
+      "category": "rotor",
+      "notes": "机械侧参考；电流侧槽谐波还与极对数、转差有关"
+    },
+    {
+      "id": "bearing_bpfo_hz",
+      "label_zh": "轴承外圈故障频率 BPFO",
+      "value_hz": 86.034836,
+      "unit": "Hz",
+      "formula": "(n/2)·f_r·(1 - (d/D)·cosα)",
+      "category": "bearing",
+      "notes": "外圈静止、内圈随轴旋转；外圈缺陷冲击通常较稳定，包络谱常见 1×/2×BPFO",
+      "bearing_part": "outer_race"
+    },
+    {
+      "id": "bearing_bpfi_hz",
+      "label_zh": "轴承内圈故障频率 BPFI",
+      "value_hz": 129.965164,
+      "unit": "Hz",
+      "formula": "(n/2)·f_r·(1 + (d/D)·cosα)",
+      "category": "bearing",
+      "notes": "内圈缺陷随轴旋转，包络谱常在 BPFI 两侧出现 ±f_r 调制边带",
+      "bearing_part": "inner_race"
+    },
+    {
+      "id": "bearing_bsf_hz",
+      "label_zh": "轴承滚动体自转故障频率 BSF",
+      "value_hz": 56.561945,
+      "unit": "Hz",
+      "formula": "(D/(2d))·f_r·(1 - ((d/D)·cosα)^2)",
+      "category": "bearing",
+      "notes": "滚动体缺陷同时冲击内、外圈，实际包络谱常以 2×BSF 更明显",
+      "bearing_part": "ball"
+    },
+    {
+      "id": "bearing_bsf_2x_hz",
+      "label_zh": "2×滚动体故障频率（常见指示频率）",
+      "value_hz": 113.12389,
+      "unit": "Hz",
+      "formula": "2·BSF",
+      "category": "bearing",
+      "notes": "滚动体缺陷的常见指示频率；可能伴随保持架频率调制",
+      "bearing_part": "ball"
+    },
+    {
+      "id": "bearing_ftf_hz",
+      "label_zh": "轴承保持架频率 FTF",
+      "value_hz": 9.559426,
+      "unit": "Hz",
+      "formula": "(1/2)·f_r·(1 - (d/D)·cosα)",
+      "category": "bearing",
+      "notes": "保持架/保持架兜孔磨损参考；低频峰易受转速波动与噪声干扰",
+      "bearing_part": "cage"
+    },
+    {
+      "id": "stator_slot_passing_hz",
+      "label_zh": "定子槽通过频率（机械侧 Q_s·f_r）",
+      "value_hz": 864.0,
+      "unit": "Hz",
+      "formula": "Q_s·f_r",
+      "category": "slot",
+      "notes": "按定子槽数×机械转频计算；不同文献与测点对槽频的定义可能不同，需结合结构核对"
+    },
+    {
+      "id": "gear_mesh_hz",
+      "label_zh": "齿轮啮合频率",
+      "value_hz": 960.0,
+      "unit": "Hz",
+      "formula": "G·f_r（G 为监测轴齿轮齿数）",
+      "category": "gear",
+      "notes": "常见调制边带为 G·f_r ± f_r；若监测轴不是该齿轮轴，需换算到对应轴转频"
+    },
+    {
+      "id": "torque_ripple_6x_electrical_hz",
+      "label_zh": "6×电频率（三相电机转矩脉动常见阶次）",
+      "value_hz": 300.0,
+      "unit": "Hz",
+      "formula": "6·f1",
+      "category": "torque_reference",
+      "notes": "三相逆变器死区/反电势 5、7 次谐波常产生 6×电频率转矩脉动"
+    },
+    {
+      "id": "torque_ripple_12x_electrical_hz",
+      "label_zh": "12×电频率（转矩脉动常见阶次）",
+      "value_hz": 600.0,
+      "unit": "Hz",
+      "formula": "12·f1",
+      "category": "torque_reference",
+      "notes": "反电势 11、13 次谐波等常产生 12×电频率转矩脉动"
+    }
+  ],
+  "by_id": {
+    "electrical_fundamental_hz": {
+      "id": "electrical_fundamental_hz",
+      "label_zh": "电源/定子电流基频 f1",
+      "value_hz": 50.0,
+      "unit": "Hz",
+      "formula": "f1 = p·n_s/60",
+      "category": "supply",
+      "notes": "感应电机为定子供电基频；PMSM 为电频率 f_e = p·n_r/60"
+    },
+    "rotor_mechanical_frequency_hz": {
+      "id": "rotor_mechanical_frequency_hz",
+      "label_zh": "机械转频 f_r",
+      "value_hz": 24.0,
+      "unit": "Hz",
+      "formula": "f_r = n_r/60（n_r 单位 rpm）",
+      "category": "rotor",
+      "notes": "轴/转子机械旋转频率，振动阶次与轴承频率的基准"
+    },
+    "mechanical_2x_hz": {
+      "id": "mechanical_2x_hz",
+      "label_zh": "2×机械转频",
+      "value_hz": 48.0,
+      "unit": "Hz",
+      "formula": "2·f_r",
+      "category": "rotor",
+      "notes": "不对中、机械松动或电磁不平衡的常见振动参考阶次"
+    },
+    "slip_frequency_hz": {
+      "id": "slip_frequency_hz",
+      "label_zh": "转差频率 s·f1",
+      "value_hz": 2.0,
+      "unit": "Hz",
+      "formula": "f_slip = s·f1 = f1 - p·f_r",
+      "category": "rotor",
+      "notes": "感应电机转子电流频率，等于 f1 - p·f_r"
+    },
+    "broken_bar_lower_sideband_hz": {
+      "id": "broken_bar_lower_sideband_hz",
+      "label_zh": "转子断条下边频（定子电流）",
+      "value_hz": 46.0,
+      "unit": "Hz",
+      "formula": "f_LSB = f1·(1 - 2s)",
+      "category": "broken_bar",
+      "notes": "笼型感应电机典型特征；负载工况下下边频通常更显著，需随转差移动验证"
+    },
+    "broken_bar_upper_sideband_hz": {
+      "id": "broken_bar_upper_sideband_hz",
+      "label_zh": "转子断条上边频（定子电流）",
+      "value_hz": 54.0,
+      "unit": "Hz",
+      "formula": "f_USB = f1·(1 + 2s)",
+      "category": "broken_bar",
+      "notes": "与下边频成对出现；上边频幅值通常低于下边频"
+    },
+    "eccentricity_sideband_k1_lower_hz": {
+      "id": "eccentricity_sideband_k1_lower_hz",
+      "label_zh": "气隙偏心电流边频（k=1 下边频 f1-1·f_r）",
+      "value_hz": 26.0,
+      "unit": "Hz",
+      "formula": "f1 - 1·f_r",
+      "category": "eccentricity",
+      "notes": "动态/混合偏心在定子电流中常见 f1±k·f_r；静态偏心电流特征较弱，需结合振动 2×f1"
+    },
+    "eccentricity_sideband_k1_upper_hz": {
+      "id": "eccentricity_sideband_k1_upper_hz",
+      "label_zh": "气隙偏心电流边频（k=1 上边频 f1+1·f_r）",
+      "value_hz": 74.0,
+      "unit": "Hz",
+      "formula": "f1 + 1·f_r",
+      "category": "eccentricity",
+      "notes": "动态/混合偏心在定子电流中常见 f1±k·f_r；静态偏心电流特征较弱，需结合振动 2×f1"
+    },
+    "eccentricity_sideband_k2_lower_hz": {
+      "id": "eccentricity_sideband_k2_lower_hz",
+      "label_zh": "气隙偏心电流边频（k=2 下边频 f1-2·f_r）",
+      "value_hz": 2.0,
+      "unit": "Hz",
+      "formula": "f1 - 2·f_r",
+      "category": "eccentricity",
+      "notes": "动态/混合偏心在定子电流中常见 f1±k·f_r；静态偏心电流特征较弱，需结合振动 2×f1"
+    },
+    "eccentricity_sideband_k2_upper_hz": {
+      "id": "eccentricity_sideband_k2_upper_hz",
+      "label_zh": "气隙偏心电流边频（k=2 上边频 f1+2·f_r）",
+      "value_hz": 98.0,
+      "unit": "Hz",
+      "formula": "f1 + 2·f_r",
+      "category": "eccentricity",
+      "notes": "动态/混合偏心在定子电流中常见 f1±k·f_r；静态偏心电流特征较弱，需结合振动 2×f1"
+    },
+    "unbalanced_magnetic_pull_hz": {
+      "id": "unbalanced_magnetic_pull_hz",
+      "label_zh": "2×电频率（不平衡磁拉力/静态偏心振动参考）",
+      "value_hz": 100.0,
+      "unit": "Hz",
+      "formula": "2·f1",
+      "category": "eccentricity",
+      "notes": "振动测点参考；静态偏心在电流频谱中的边频通常不明显"
+    },
+    "rotor_bar_pass_hz": {
+      "id": "rotor_bar_pass_hz",
+      "label_zh": "转子导条通过频率（机械侧）",
+      "value_hz": 672.0,
+      "unit": "Hz",
+      "formula": "R·f_r（R 为转子导条数）",
+      "category": "rotor",
+      "notes": "机械侧参考；电流侧槽谐波还与极对数、转差有关"
+    },
+    "bearing_bpfo_hz": {
+      "id": "bearing_bpfo_hz",
+      "label_zh": "轴承外圈故障频率 BPFO",
+      "value_hz": 86.034836,
+      "unit": "Hz",
+      "formula": "(n/2)·f_r·(1 - (d/D)·cosα)",
+      "category": "bearing",
+      "notes": "外圈静止、内圈随轴旋转；外圈缺陷冲击通常较稳定，包络谱常见 1×/2×BPFO",
+      "bearing_part": "outer_race"
+    },
+    "bearing_bpfi_hz": {
+      "id": "bearing_bpfi_hz",
+      "label_zh": "轴承内圈故障频率 BPFI",
+      "value_hz": 129.965164,
+      "unit": "Hz",
+      "formula": "(n/2)·f_r·(1 + (d/D)·cosα)",
+      "category": "bearing",
+      "notes": "内圈缺陷随轴旋转，包络谱常在 BPFI 两侧出现 ±f_r 调制边带",
+      "bearing_part": "inner_race"
+    },
+    "bearing_bsf_hz": {
+      "id": "bearing_bsf_hz",
+      "label_zh": "轴承滚动体自转故障频率 BSF",
+      "value_hz": 56.561945,
+      "unit": "Hz",
+      "formula": "(D/(2d))·f_r·(1 - ((d/D)·cosα)^2)",
+      "category": "bearing",
+      "notes": "滚动体缺陷同时冲击内、外圈，实际包络谱常以 2×BSF 更明显",
+      "bearing_part": "ball"
+    },
+    "bearing_bsf_2x_hz": {
+      "id": "bearing_bsf_2x_hz",
+      "label_zh": "2×滚动体故障频率（常见指示频率）",
+      "value_hz": 113.12389,
+      "unit": "Hz",
+      "formula": "2·BSF",
+      "category": "bearing",
+      "notes": "滚动体缺陷的常见指示频率；可能伴随保持架频率调制",
+      "bearing_part": "ball"
+    },
+    "bearing_ftf_hz": {
+      "id": "bearing_ftf_hz",
+      "label_zh": "轴承保持架频率 FTF",
+      "value_hz": 9.559426,
+      "unit": "Hz",
+      "formula": "(1/2)·f_r·(1 - (d/D)·cosα)",
+      "category": "bearing",
+      "notes": "保持架/保持架兜孔磨损参考；低频峰易受转速波动与噪声干扰",
+      "bearing_part": "cage"
+    },
+    "stator_slot_passing_hz": {
+      "id": "stator_slot_passing_hz",
+      "label_zh": "定子槽通过频率（机械侧 Q_s·f_r）",
+      "value_hz": 864.0,
+      "unit": "Hz",
+      "formula": "Q_s·f_r",
+      "category": "slot",
+      "notes": "按定子槽数×机械转频计算；不同文献与测点对槽频的定义可能不同，需结合结构核对"
+    },
+    "gear_mesh_hz": {
+      "id": "gear_mesh_hz",
+      "label_zh": "齿轮啮合频率",
+      "value_hz": 960.0,
+      "unit": "Hz",
+      "formula": "G·f_r（G 为监测轴齿轮齿数）",
+      "category": "gear",
+      "notes": "常见调制边带为 G·f_r ± f_r；若监测轴不是该齿轮轴，需换算到对应轴转频"
+    },
+    "torque_ripple_6x_electrical_hz": {
+      "id": "torque_ripple_6x_electrical_hz",
+      "label_zh": "6×电频率（三相电机转矩脉动常见阶次）",
+      "value_hz": 300.0,
+      "unit": "Hz",
+      "formula": "6·f1",
+      "category": "torque_reference",
+      "notes": "三相逆变器死区/反电势 5、7 次谐波常产生 6×电频率转矩脉动"
+    },
+    "torque_ripple_12x_electrical_hz": {
+      "id": "torque_ripple_12x_electrical_hz",
+      "label_zh": "12×电频率（转矩脉动常见阶次）",
+      "value_hz": 600.0,
+      "unit": "Hz",
+      "formula": "12·f1",
+      "category": "torque_reference",
+      "notes": "反电势 11、13 次谐波等常产生 12×电频率转矩脉动"
+    }
+  },
+  "warnings": [],
+  "not_computed": []
+}
