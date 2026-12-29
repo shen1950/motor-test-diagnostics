@@ -116,6 +116,29 @@ def make_torque() -> None:
     })
 
 
+def make_three_phase() -> None:
+    """Three-phase current with known sequence content: I1=5.0 A, I2=0.75 A (15%), I0=0.30 A (6%)."""
+    fs = 2000.0
+    duration = 1.0
+    n = int(fs * duration)
+    f1 = 50.0
+    w = 2.0 * math.pi * f1
+    p_amp, n_amp, z_amp = 5.0, 0.75, 0.30
+    phases_deg = (0.0, -120.0, 120.0)
+    path = os.path.join(FIXTURES, "three_phase_unbalanced.csv")
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        fh.write("time,ia,ib,ic\n")
+        for i in range(n):
+            t = i / fs
+            vals = []
+            for k, ph in enumerate(phases_deg):
+                pos = p_amp * math.cos(w * t + math.radians(ph))
+                neg = n_amp * math.cos(w * t - math.radians(ph))  # 反向序
+                zero = z_amp * math.cos(w * t + 0.4)
+                vals.append(pos + neg + zero)
+            fh.write(f"{t:.8f},{vals[0]:.8f},{vals[1]:.8f},{vals[2]:.8f}\n")
+
+
 def make_missing() -> None:
     _write_json("missing_params_induction.json", {
         "motor_type": "induction",
@@ -129,6 +152,7 @@ def main() -> None:
     make_current()
     make_vibration()
     make_torque()
+    make_three_phase()
     make_missing()
     for name in sorted(os.listdir(FIXTURES)):
         path = os.path.join(FIXTURES, name)

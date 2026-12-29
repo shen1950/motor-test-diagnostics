@@ -72,3 +72,26 @@
 2. 若老师/课题组提供脱敏后的真实电机数据：按“核对参数→特征频率→频谱/包络/阶次→多工况复测”流程试用，记录误报/漏报案例再迭代（不改公式口径，只补夹具与判读规则）。
 3. 可选增强（未实现，按需再做）：三相电流负序/零序与 Park 轨迹、变速阶次跟踪、导出 PDF 报告；实现后同步更新 README/SKILL 并重新安装到玻尔目录。
 4. 后续修改流程：`git add ... && git -c user.name="shen1950" -c user.email="Brilliantliare@163.com" commit -m "..." && git push origin main`，再复制到 `C:\Users\LENOVO\.bohrium\skills\motor-test-diagnostics` 并读回 `SKILL.md` 核对。
+
+## 2026-12-29 优化迭代（v1.1）
+
+### 新增：三相电流对称分量与 Clarke/Park 矢量（`scripts/three_phase_analyze.py`）
+
+- 输入三相电流宽表 `time,ia,ib,ic`（长表三通道或 `--columns` 指定；恰好 3 通道时按列顺序视作 ABC 并在 `warnings` 提醒）；支持 `--fs`、`--f1-hz`、`--motor-json`、`--speed-rpm`、`--unit`、`--max-harmonic`、`--fft-backend auto|numpy|stdlib`、`--out-json`、`--out-md`。
+- 计算内容：
+  - 各相 RMS、直流偏置、基波幅值/相位（整段记录在 f1 处 Hann 窗单频 DFT）、2..max_harmonic 次谐波与 THD；
+  - 基波对称分量（峰值幅值）：`I1=(A+aB+a²C)/3`、`I2=(A+a²B+aC)/3`、`I0=(A+B+C)/3`，输出 `negative_sequence_pct=|I2|/|I1|`、`zero_sequence_pct=|I0|/|I1|`、三相基波幅值最大偏差；正序接近零时占比为 `null` 并告警；
+  - Clarke αβ 静止坐标系矢端轨迹：半轴、椭圆度（理论 `(|I1|-|I2|)/(|I1|+|I2|)`，只含正/负序）；同步旋转 dq：`mean_d/mean_q/mean_magnitude`、`dq_ripple_rms_pct`、`dq_2f1_amplitude`（负序在 dq 的 2×f1 表现，≈|I2|）及折合负序占比；椭圆度实测与序分量推算差 >0.05 时告警；
+  - f1 来源依次为 `--f1-hz` → `--motor-json` 的 `operating_point.f1_hz` → A 相频谱最大峰估计（估计时告警）；记录不足 5 个周期或 f1/Rayleigh < 3 时告警；
+  - Markdown 报告含 `[证据: JSON路径]`，输出前逐条校验路径可解析；不内置负序/零序合格阈值，附 6 条局限说明（同步采样/相序/传感器增益、稳态、谐波上限、阈值随标准而异等）。
+- 测试：新增 `tests/test_three_phase_analyze.py`（12 项，合成信号），覆盖：单频相量幅/相恢复；平衡三相（负/零序≈0、椭圆度 1、dq 2f1≈0、相位 0/−120/120°）；幅值不平衡 5/4/4.5 A（负序/零序占比与解析值一致、椭圆度与序分量推算一致、dq 2f1≈|I2|）；注入 20% 零序（I0/I1=20%、αβ 仍为圆）；正序 5 A + 负序 1 A（I2/I1=20%、椭圆度 4/6）；f1 频谱估计；f1 读自 motor-json；相序对调（正序≈0、占比 `null`、告警）；4 通道缺 `--columns` 报错与指定后正常；报告 MD 与证据路径校验；平坦信号缺 f1 报错；`--help`。
+- 夹具与示例：`tests/fixtures/three_phase_unbalanced.csv`（正序 5.0 A + 负序 0.75 A + 零序 0.30 A，50 Hz、2000 Hz、1 s，由 `make_fixtures.py:make_three_phase` 生成）；`output/example_three_phase_result.json` / `output/example_three_phase_report.md` 实测：负序 15.0%、零序 6.0%、αβ 椭圆度 0.73913（= 4.25/5.75）、dq 2f1 幅值 0.75 A（折合 15.0%）。
+- 测试总数：23 → **35**（`py -3 -B -m unittest discover -s tests` 全部通过，约 12.5 s）。
+- 文档：`SKILL.md`（description 增加三相触发词、工作流新增第 4 步并顺延编号、脚本表/输入格式/判读规则/自检段落）、`README.md`（功能、目录、快速开始第 7 节、测试表、单通道边界改注）、`references/diagnosis_playbook.md`（新增 2.3.1 节）。
+- 边界与未验证：未在真实台架三相电流上验证；`bohr` 云端仍为 v1.0.0（本次未重新发布）；瞬态/变速工况仍需分窗或阶次跟踪；未实现零序电压/负序阻抗等扩展。
+
+### 验证
+
+- `py -3 -B -m unittest discover -s tests` → Ran 35 tests OK。
+- `scix-skill-lint`：0 error（warn 为 `.git`/`_scratch`/`output`/`STATUS.md` 绝对路径等仓库固有项；干净打包副本仍按原流程核对）。
+- 示例 JSON/MD 已重新生成；安装副本与云端发布待同步。

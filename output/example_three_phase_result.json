@@ -1,0 +1,361 @@
+{
+  "schema_version": "1.0",
+  "status": "ok",
+  "tool": "motor-test-diagnostics/three_phase_analyze.py",
+  "input_file": "tests/fixtures/three_phase_unbalanced.csv",
+  "symptom": "三相电流不平衡示例（合成数据：正序 5.0 A、负序 0.75 A、零序 0.30 A）",
+  "unit": "A",
+  "phase_names": [
+    "ia",
+    "ib",
+    "ic"
+  ],
+  "phase_order_assumed_abc": true,
+  "csv_format": "wide",
+  "sampling": {
+    "fs_hz": 2000.0,
+    "n_samples": 2000,
+    "duration_s": 1.0,
+    "rayleigh_resolution_hz": 1.0,
+    "time_provided": true,
+    "time_uniform": true,
+    "time_max_relative_dt_deviation": 0.0,
+    "fs_inferred_from_time_hz": 2000.0,
+    "fs_source": "time_column"
+  },
+  "f1": {
+    "value_hz": 50.0,
+    "source": "cli",
+    "cycles_in_record": 50.0
+  },
+  "parameters": {
+    "fs_arg_hz": null,
+    "f1_hz_arg": 50.0,
+    "speed_rpm_override": null,
+    "max_harmonic": 13,
+    "fft_backend_requested": "auto"
+  },
+  "motor_inputs": null,
+  "phases": [
+    {
+      "index": 0,
+      "name": "ia",
+      "rms_raw": 4.262051173,
+      "dc_offset": 0.0,
+      "rms_ac": 4.262051173,
+      "fundamental_amplitude": 6.027450573,
+      "fundamental_phase_deg": 1.11059,
+      "thd_pct": 0.0,
+      "harmonics": [
+        {
+          "order": 2,
+          "frequency_hz": 100.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 3,
+          "frequency_hz": 150.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 4,
+          "frequency_hz": 200.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 5,
+          "frequency_hz": 250.0,
+          "amplitude": 1e-09,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 6,
+          "frequency_hz": 300.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 7,
+          "frequency_hz": 350.0,
+          "amplitude": 1e-09,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 8,
+          "frequency_hz": 400.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 9,
+          "frequency_hz": 450.0,
+          "amplitude": 1e-09,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 10,
+          "frequency_hz": 500.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 11,
+          "frequency_hz": 550.0,
+          "amplitude": 1e-09,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 12,
+          "frequency_hz": 600.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 13,
+          "frequency_hz": 650.0,
+          "amplitude": 2e-09,
+          "ratio_to_fundamental_pct": 0.0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "ib",
+      "rms_raw": 3.11878919,
+      "dc_offset": 0.0,
+      "rms_ac": 3.11878919,
+      "fundamental_amplitude": 4.410633971,
+      "fundamental_phase_deg": -126.099232,
+      "thd_pct": 0.0,
+      "harmonics": [
+        {
+          "order": 2,
+          "frequency_hz": 100.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 3,
+          "frequency_hz": 150.0,
+          "amplitude": 1e-09,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 4,
+          "frequency_hz": 200.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 5,
+          "frequency_hz": 250.0,
+          "amplitude": 2e-09,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 6,
+          "frequency_hz": 300.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 7,
+          "frequency_hz": 350.0,
+          "amplitude": 2e-09,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 8,
+          "frequency_hz": 400.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 9,
+          "frequency_hz": 450.0,
+          "amplitude": 1e-09,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 10,
+          "frequency_hz": 500.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 11,
+          "frequency_hz": 550.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 12,
+          "frequency_hz": 600.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 13,
+          "frequency_hz": 650.0,
+          "amplitude": 1e-09,
+          "ratio_to_fundamental_pct": 0.0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "ic",
+      "rms_raw": 3.253739966,
+      "dc_offset": 0.0,
+      "rms_ac": 3.253739966,
+      "fundamental_amplitude": 4.601483188,
+      "fundamental_phase_deg": 124.384843,
+      "thd_pct": 0.0,
+      "harmonics": [
+        {
+          "order": 2,
+          "frequency_hz": 100.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 3,
+          "frequency_hz": 150.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 4,
+          "frequency_hz": 200.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 5,
+          "frequency_hz": 250.0,
+          "amplitude": 2e-09,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 6,
+          "frequency_hz": 300.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 7,
+          "frequency_hz": 350.0,
+          "amplitude": 1e-09,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 8,
+          "frequency_hz": 400.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 9,
+          "frequency_hz": 450.0,
+          "amplitude": 1e-09,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 10,
+          "frequency_hz": 500.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 11,
+          "frequency_hz": 550.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 12,
+          "frequency_hz": 600.0,
+          "amplitude": 0.0,
+          "ratio_to_fundamental_pct": 0.0
+        },
+        {
+          "order": 13,
+          "frequency_hz": 650.0,
+          "amplitude": 1e-09,
+          "ratio_to_fundamental_pct": 0.0
+        }
+      ]
+    }
+  ],
+  "sequence_components": {
+    "positive": {
+      "amplitude": 4.999999999,
+      "phase_deg": 0.0
+    },
+    "negative": {
+      "amplitude": 0.749999999,
+      "phase_deg": 0.0
+    },
+    "zero": {
+      "amplitude": 0.3,
+      "phase_deg": 22.918312
+    },
+    "negative_sequence_pct": 15.0,
+    "zero_sequence_pct": 6.0,
+    "max_phase_magnitude_deviation_pct": 32.251258,
+    "definition": "基波对称分量：I1=(A+aB+a²C)/3，I2=(A+a²B+aC)/3，I0=(A+B+C)/3，a=e^{j120°}；占比为 |I2|/|I1|、|I0|/|I1|。"
+  },
+  "alpha_beta": {
+    "semi_major": 5.749999998,
+    "semi_minor": 4.249999999,
+    "ellipticity": 0.73913,
+    "ellipticity_from_sequence": 0.73913,
+    "definition": "αβ 静止坐标系：α=(2/3)(ia-0.5ib-0.5ic)，β=(ib-ic)/√3；基波不平衡时矢端轨迹为椭圆，椭圆度=短半轴/长半轴（1 为圆），理论值 (|I1|-|I2|)/(|I1|+|I2|)，只含正/负序、不含零序。"
+  },
+  "park_dq": {
+    "mean_d": 4.999999999,
+    "mean_q": 0.0,
+    "mean_magnitude": 4.999999999,
+    "dq_ripple_rms_pct": 15.0,
+    "dq_2f1_amplitude": 0.749999999,
+    "negative_sequence_pct_from_dq": 15.0,
+    "definition": "同步旋转 dq（Park 角 θ=2πf1·t）：正序为直流量 (mean_d, mean_q)，负序表现为 2·f1 分量；dq_2f1_amplitude 取 d、q 残余在 2·f1 处幅值的平均，折合占比 = dq_2f1_amplitude / mean_magnitude。"
+  },
+  "observations": [
+    {
+      "id": "phase_fundamentals",
+      "text": "三相基波幅值 6.0275 / 4.4106 / 4.6015 A，基波相位 1.11° / -126.10° / 124.38°（相对各相 t=0 的余弦参考）。",
+      "json_path": "phases[0].fundamental_amplitude"
+    },
+    {
+      "id": "sequence_ratios",
+      "text": "基波负序电流占比 |I2|/|I1| = 15.000%，零序占比 |I0|/|I1| = 6.000%，三相基波幅值最大偏差 32.251%。",
+      "json_path": "sequence_components.negative_sequence_pct"
+    },
+    {
+      "id": "clarke_ellipse",
+      "text": "Clarke αβ 电流矢端轨迹椭圆度 0.7391（序分量推算 0.7391）; 同步旋转 dq 平均幅值 5 A，dq 残余波动 RMS 占比 15.000%，2·f1 分量幅值 0.75 A。",
+      "json_path": "alpha_beta.ellipticity"
+    },
+    {
+      "id": "thd",
+      "text": "各相电流 THD（2–13 次谐波）：0.000% / 0.000% / 0.000%。",
+      "json_path": "phases[0].thd_pct"
+    }
+  ],
+  "warnings": [
+    "未提供 --fs，已由 time 列推断采样率 2000 Hz。",
+    "未指定 --columns，已按 CSV 通道顺序将 ('ia', 'ib', 'ic') 作为 ABC 三相；若实际相序不同，正/负序结果会互换，请用 --columns 明确指定。"
+  ],
+  "limitations": [
+    "假设三相电流同步采样、通道增益与相位一致、按 ABC 相序排列；任一通道的变比/增益/延时误差会直接表现为负序或零序分量，先核对传感器与采集链路。",
+    "基波相量来自整段记录在 f1 处的单频 DFT（周期 Hann 窗）；f1 必须准确且窗内稳态，否则相邻谱泄漏会使相位与序分量偏差。",
+    "THD 只统计 2..max_harmonic 次整数次谐波，不包含间谐波与高于上限的谐波；PWM 驱动电流的 THD 受载波比/开关频率影响，不能直接当作故障。",
+    "αβ 轨迹椭圆度与 dq 2·f1 分量适用于稳态基波；谐波、转速波动、负载瞬变都会使椭圆度偏离序分量推算值。",
+    "本工具不内置负序/零序占比的合格阈值：限值随电机类型、负载、供电质量与标准（如 IEC 60034-26 / NEMA MG 1）而不同，请结合基线、标准与现场条件判断。",
+    "本工具仅辅助分析，不替代标准试验、绝缘/耐压测试、解体检查与专家结论；请遵守电气与旋转机械安全规程。"
+  ]
+}

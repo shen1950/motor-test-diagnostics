@@ -21,6 +21,12 @@
   - 转矩：相对电频率 `f1` 与机械转频 `f_r` 的阶次分解、THD（以 1× 为基波，1× 不可信时返回 `null`）、转矩波动率、齿槽/啮合等特殊分量；
   - 电压：基频谐波与窄带 THD；
   - 候选故障排序：按预期特征命中情况计算**证据加权匹配分（0–1，非故障概率）**，附命中峰频、幅值、占比、SNR、权重与证据路径。
+- **三相电流序分量与 Park 矢量**（`scripts/three_phase_analyze.py`）
+  - 输入三相电流宽表 `time,ia,ib,ic`（或长表三通道，或 `--columns` 指定），按 ABC 相序计算；
+  - 各相基波幅值/相位（整段记录在 f1 处的 Hann 窗单频 DFT）、RMS、直流偏置与 THD；
+  - 基波对称分量：正序 I1、负序 I2、零序 I0 及占比 `|I2|/|I1|`、`|I0|/|I1|`、三相幅值最大偏差；
+  - Clarke αβ 静止坐标系矢端轨迹椭圆度（理论值 `(|I1|-|I2|)/(|I1|+|I2|)`），同步旋转 dq 平均幅值、残余波动与 2·f1 分量（负序的 dq 表现）；
+  - 自动给出缺项/相序告警与局限说明；**不内置合格阈值**，阈值须按机型、负载与标准核对。
 - **可溯源中文诊断报告草稿**（`scripts/report_render.py`）
   - 结构：现象 → 数据与分析前提 → 特征频率表 → 各通道专项分析 → 候选故障排序与证据 → 建议补测项 → 结论边界与免责声明；
   - 每条结论/数值标 `[证据: JSON路径]`，渲染后自动校验每个引用路径真实存在，校验失败返回非 0。
@@ -40,6 +46,7 @@ motor-test-diagnostics/
 ├── scripts/
 │   ├── fault_frequencies.py          # 特征频率计算
 │   ├── spectrum_analyze.py           # 频谱/包络/阶次分析与候选排序
+│   ├── three_phase_analyze.py        # 三相序分量 / Clarke αβ / Park dq 分析
 │   ├── report_render.py              # 中文诊断报告草稿 + 证据引用校验
 │   └── dsp_core.py                   # FFT/Hilbert/窗函数等 DSP 核心
 ├── references/
@@ -47,7 +54,8 @@ motor-test-diagnostics/
 ├── tests/
 │   ├── make_fixtures.py              # 确定性合成夹具生成脚本
 │   ├── fixtures/                     # 合成 CSV 与电机参数 JSON
-│   └── test_motor_diagnostics.py     # 23 个 unittest 用例
+│   ├── test_motor_diagnostics.py     # 23 个单通道 unittest 用例
+│   └── test_three_phase_analyze.py   # 12 个三相序分量用例（共 35 个）
 └── output/                           # 示例输出（JSON + Markdown 报告）
 ```
 
@@ -224,6 +232,25 @@ python3 scripts/spectrum_analyze.py --input tests/fixtures/current_broken_bar.cs
 
 如果**不提供** `--motor-json`，`spectrum_analyze.py` 仍会完成通用谱峰/专项分析（有明确 `missing_inputs`），但**不生成依赖电机参数的故障候选**，并在报告中写明“不据此下故障结论”。
 
+### 7. 三相电流序分量与 Park 矢量（示例）
+
+```bash
+python3 scripts/three_phase_analyze.py \
+  --input tests/fixtures/three_phase_unbalanced.csv \
+  --f1-hz 50 --columns ia,ib,ic \
+  --out-json output/example_three_phase_result.json \
+  --out-md output/example_three_phase_report.md
+```
+
+合成示例（正序 5.0 A、负序 0.75 A、零序 0.30 A）的实测输出：
+
+- 正序/负序/零序幅值 5.0 / 0.75 / 0.30 A；负序占比 `|I2|/|I1|` = 15.0%，零序占比 `|I0|/|I1|` = 6.0%；
+- αβ 矢端轨迹椭圆度 0.7391，与序分量推算 `(5−0.75)/(5+0.75)=0.7391` 一致；
+- 同步旋转 dq 平均幅值 5.0 A，2·f1 分量 0.75 A（折合负序 15.0%），dq 残余波动 15.0%；
+- 未指定 `--columns` 时报告会提醒“按列顺序假定 ABC，相序错误会使正/负序互换”。
+
+完整报告见 `output/example_three_phase_report.md`。
+
 ## 输入格式
 
 ### CSV
@@ -311,13 +338,14 @@ python3 scripts/spectrum_analyze.py --input tests/fixtures/current_broken_bar.cs
 python3 -m unittest discover -s tests -v
 ```
 
-当前测试：**23 个用例全部通过**（约 2.6 s）。测试夹具由 `tests/make_fixtures.py` 确定性生成（`random.Random(2026...)`），已随仓库提交在 `tests/fixtures/`：
+当前测试：**35 个用例全部通过**（`test_motor_diagnostics.py` 23 个 + `test_three_phase_analyze.py` 12 个，约 11 s）。测试夹具由 `tests/make_fixtures.py` 确定性生成（`random.Random(2026...)`），已随仓库提交在 `tests/fixtures/`：
 
 | 夹具 | 内容 | 断言 |
 |---|---|---|
 | `current_broken_bar.csv` + `current_broken_bar_motor.json` | 感应电机 50 Hz 基频 + 46/54 Hz 边频（46 Hz 1.5 A、54 Hz 0.8 A、150 Hz 0.25 A、DC 0.05 A + 噪声） | 检出 `broken_rotor_bar`（0.9169，强提示），峰频 46.0001/53.9999 Hz，占比约 15.0%/7.99%，无偏心假候选 |
 | `vibration_bpfo.csv` + `vibration_bpfo_motor.json` | 轴承 `n=9, D=39.04, d=7.94, α=0`，24 Hz 轴转频，BPFO≈86.035 Hz 周期冲击调制 2 kHz 衰减载波 + 噪声 | 包络谱检出 `bearing_outer_race`（0.8029，强提示），BPFO/2×/3× 命中，无内圈/滚动体假候选 |
 | `torque_6x.csv` + `torque_6x_motor.json` | PMSM：平均转矩 10 N·m + 300 Hz（6×f1）1.0 N·m + 600 Hz（12×f1）0.3 N·m + 25 Hz（1×f_r）0.2 N·m + 噪声 | 检出 `torque_ripple_6x_electrical` 排名第一，6×/12× 电频率幅值与波动率断言，电频率 THD 为 `null`、机械阶次 THD 计算正常，齿槽未命中 |
+| `three_phase_unbalanced.csv` | 三相电流：正序 5.0 A + 负序 0.75 A + 零序 0.30 A（50 Hz、2000 Hz 采样、1 s） | 负序占比 15.0%、零序占比 6.0%、αβ 椭圆度 0.7391 与序分量推算一致；另以合成夹具覆盖平衡、10% 零序、20% 负序、相序对调等情形 |
 | `missing_params_induction.json` | 感应电机仅给转速、缺少 f1/slip | 脚本非 0 返回并列出缺项；不生成结果文件 |
 | 其它单元测试 | 纯 Python FFT 与 numpy 一致、Hilbert 调幅包络恢复、宽表/长表多通道、零偏检测、报告引用校验与坏 JSON 失败 | 全部通过 |
 
@@ -332,7 +360,8 @@ python3 tests/make_fixtures.py
 ## 局限与免责声明
 
 - **辅助分析，不是确诊工具**：匹配分是证据加权排序，不是故障概率；任何候选结论都需结合工况、传感器、标准试验、解体和专家判断。
-- **单通道边界**：单通道电流频谱不能评估三相不平衡/负序/零序，不能判定定子匝间短路（ITSC）、永磁体退磁；报告会明确列出 `non_frequency_faults` 与 `not_evaluated`。
+- **单通道边界**：单通道电流频谱不能评估三相不平衡/负序/零序，不能判定定子匝间短路（ITSC）、永磁体退磁；有三相电流数据时改用 `three_phase_analyze.py`，否则报告会明确列出 `non_frequency_faults` 与 `not_evaluated`。
+- **三相序分量边界**：对称分量假设三相同步采样、通道增益/相位一致且为 ABC 相序；负序/零序占比无通用合格阈值（随机型/负载/标准而异），传感器变比或延时误差会直接表现为负序/零序，判读前先核对标定。
 - **稳态假设**：FFT/包络/阶次分析假设采样均匀、分析窗内转速与负载近似恒定；变速、冲击、非平稳工况需阶次跟踪、分窗或时频分析。
 - **分辨率与容差**：`Δf = fs/N`；相距小于约一个 Rayleigh 分辨率的频率分量难以分开；默认容差 `±max(1.0 Hz, 1.5×Rayleigh)`，过大容差会增加误匹配。零填充只改善峰位读数（本实现使用精确长度 FFT，峰位由抛物线插值改善，幅值仍有扇贝损失）。
 - **参数敏感**：理论特征频率依赖极对数、真实转速、转差、轴承几何（n/D/d/α）、槽数、齿数；实际机组还存在轴承滑移、转速波动、结构共振、传递路径与传感器影响，实测峰可偏离理论值。
